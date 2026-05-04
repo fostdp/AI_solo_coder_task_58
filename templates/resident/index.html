@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>小区物资配送 - 居民端</title>
+    <link rel="stylesheet" href="/static/css/resident.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏠 小区物资配送服务</h1>
+            <div class="subtitle">疫情期间，统一采购，安心配送</div>
+        </header>
+        
+        <nav class="tab-nav">
+            <button class="active" data-tab="packages">📦 物资套餐</button>
+            <button data-tab="orders">📋 我的订单</button>
+        </nav>
+        
+        <main class="content">
+            <section id="page-packages" class="page active">
+                <div class="category-filter" id="category-filter">
+                </div>
+                <div class="package-list" id="package-list">
+                    <div class="loading">加载中...</div>
+                </div>
+            </section>
+            
+            <section id="page-orders" class="page">
+                <div class="search-box">
+                    <input type="text" id="search-phone" placeholder="请输入联系电话查询订单" maxlength="11">
+                    <button id="search-btn">查询</button>
+                </div>
+                <div class="order-list" id="order-list">
+                    <div class="empty-state">
+                        <div class="icon">📋</div>
+                        <h3>输入电话查询订单</h3>
+                        <p>请输入下单时使用的联系电话</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <div id="order-form-modal" class="order-form-modal">
+        <div class="order-form-container">
+            <div class="order-form-header">
+                <button class="btn-back" id="btn-back-form">←</button>
+                <h2>确认订单</h2>
+            </div>
+            <div class="order-form-content">
+                <div class="selected-package">
+                    <div class="package-name" id="selected-package-name"></div>
+                    <div class="package-desc" id="selected-package-desc"></div>
+                    <div class="package-price" id="selected-package-price"></div>
+                    <div class="package-stock-info" id="package-stock-info" style="font-size: 0.85rem; color: #666; margin-top: 8px;"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label>购买数量</label>
+                    <div class="quantity-selector">
+                        <button id="quantity-minus">-</button>
+                        <input type="number" id="quantity-input" value="1" min="1">
+                        <button id="quantity-plus">+</button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>收货人姓名 <span class="required">*</span></label>
+                    <input type="text" id="form-name" placeholder="请输入姓名" maxlength="20">
+                </div>
+                
+                <div class="form-group">
+                    <label>楼栋号 <span class="required">*</span></label>
+                    <select id="form-building" class="select-field" style="width: 100%;">
+                        <option value="">请选择楼栋</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>房号 <span class="required">*</span></label>
+                    <input type="text" id="form-room" placeholder="如：101、202" maxlength="10">
+                </div>
+                
+                <div class="form-group">
+                    <label>联系电话 <span class="required">*</span></label>
+                    <input type="tel" id="form-phone" placeholder="请输入手机号" maxlength="11">
+                </div>
+                
+                <div class="form-group">
+                    <label>备注</label>
+                    <textarea id="form-remarks" placeholder="如有特殊需求请备注" maxlength="100"></textarea>
+                </div>
+            </div>
+            
+            <div class="order-form-footer">
+                <div class="total-info">
+                    <span class="total-label">合计金额</span>
+                    <span class="total-amount" id="form-total">0.00</span>
+                </div>
+                <button class="btn-submit" id="btn-submit-order">确认下单</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="verification-modal" class="verification-modal">
+        <div class="modal-content">
+            <h3>领取核销码</h3>
+            <p class="hint">请向网格员出示此核销码</p>
+            <div class="verification-code" id="verification-code-display"></div>
+            <p class="hint">领取物资时，网格员会扫描或输入此码完成核销</p>
+            <button class="btn-close" onclick="closeVerificationModal()">我知道了</button>
+        </div>
+    </div>
+    
+    <div id="order-detail-modal" class="order-detail-modal">
+        <div class="order-detail-container">
+            <div class="order-form-header">
+                <button class="btn-back" onclick="closeOrderDetail()">←</button>
+                <h2>订单详情</h2>
+            </div>
+            
+            <div class="status-timeline">
+                <h4>物流状态</h4>
+                <div class="timeline" id="timeline-container">
+                </div>
+            </div>
+            
+            <div class="order-detail-info">
+                <div class="section">
+                    <h4 class="section-title">订单信息</h4>
+                    <div class="info-row">
+                        <span class="label">订单号</span>
+                        <span class="value" id="detail-order-no"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">订单状态</span>
+                        <span class="value" id="detail-status"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">下单时间</span>
+                        <span class="value" id="detail-create-time"></span>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h4 class="section-title">商品信息</h4>
+                    <div class="info-row">
+                        <span class="label">套餐名称</span>
+                        <span class="value" id="detail-package"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">购买数量</span>
+                        <span class="value" id="detail-quantity"></span>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h4 class="section-title">收货信息</h4>
+                    <div class="info-row">
+                        <span class="label">收货人</span>
+                        <span class="value" id="detail-name"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">联系电话</span>
+                        <span class="value" id="detail-phone"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">收货地址</span>
+                        <span class="value" id="detail-address"></span>
+                    </div>
+                </div>
+                
+                <div class="section" id="detail-verification-section" style="display: none;">
+                    <h4 class="section-title">核销信息</h4>
+                    <div class="info-row">
+                        <span class="label">核销码</span>
+                        <span class="value" id="detail-verification" style="font-size: 1.5rem; color: #667eea; font-weight: 700;"></span>
+                    </div>
+                </div>
+                
+                <div class="section" id="detail-remarks-section" style="display: none;">
+                    <h4 class="section-title">备注</h4>
+                    <div class="info-row">
+                        <span class="value" id="detail-remarks"></span>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h4 class="section-title">支付信息</h4>
+                    <div class="info-row">
+                        <span class="label">支付状态</span>
+                        <span class="value" id="detail-payment"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">订单金额</span>
+                        <span class="value price" id="detail-price"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="toast" class="toast"></div>
+    
+    <script src="/static/js/resident.js"></script>
+</body>
+</html>

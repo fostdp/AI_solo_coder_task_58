@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小区物资配送 - 管理端</title>
+    <link rel="stylesheet" href="/static/css/admin.css">
+</head>
+<body>
+    <div class="admin-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>🏠 小区物资配送</h1>
+                <div class="subtitle">网格员管理后台</div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-item active" data-page="orders">
+                    <span class="icon">📋</span>
+                    <span>订单管理</span>
+                </div>
+                <div class="nav-item" data-page="summary">
+                    <span class="icon">📊</span>
+                    <span>采购汇总</span>
+                </div>
+                <div class="nav-item" data-page="verify">
+                    <span class="icon">🎫</span>
+                    <span>核销领取</span>
+                </div>
+                <div class="nav-item" data-page="packages">
+                    <span class="icon">📦</span>
+                    <span>套餐管理</span>
+                </div>
+                <div class="nav-item" data-page="stock">
+                    <span class="icon">📈</span>
+                    <span>库存管理</span>
+                </div>
+                <div class="nav-item" data-page="statistics">
+                    <span class="icon">📉</span>
+                    <span>统计分析</span>
+                </div>
+                <div class="nav-item" data-page="restock">
+                    <span class="icon">🛒</span>
+                    <span>补货建议</span>
+                </div>
+            </nav>
+        </aside>
+        
+        <main class="main-content">
+            <section id="page-orders" class="page active">
+                <div class="page-header">
+                    <h2>订单管理</h2>
+                </div>
+                
+                <div class="summary-stats">
+                    <div class="stat-card primary">
+                        <div class="icon">📋</div>
+                        <div class="info">
+                            <div class="label">总订单数</div>
+                            <div class="value">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card warning">
+                        <div class="icon">⏳</div>
+                        <div class="info">
+                            <div class="label">待确认</div>
+                            <div class="value">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card success">
+                        <div class="icon">🚚</div>
+                        <div class="info">
+                            <div class="label">配送中</div>
+                            <div class="value">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card danger">
+                        <div class="icon">✅</div>
+                        <div class="info">
+                            <div class="label">已完成</div>
+                            <div class="value">0</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3>订单列表</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="toolbar">
+                            <div class="search-group">
+                                <input type="text" id="search-phone-orders" class="input-field" placeholder="搜索手机号">
+                                <select id="filter-status" class="select-field">
+                                    <option value="">全部状态</option>
+                                    <option value="PENDING">待确认</option>
+                                    <option value="PURCHASING">采购中</option>
+                                    <option value="DELIVERING">分发中</option>
+                                    <option value="DELIVERED">已送达</option>
+                                    <option value="COMPLETED">已领取</option>
+                                </select>
+                                <button class="btn btn-secondary" id="search-btn-orders">搜索</button>
+                            </div>
+                            <div class="batch-actions" id="batch-actions"></div>
+                        </div>
+                        
+                        <div style="overflow-x: auto;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th class="checkbox-col">
+                                            <input type="checkbox" id="select-all-orders">
+                                        </th>
+                                        <th>订单号</th>
+                                        <th>收货人</th>
+                                        <th>地址</th>
+                                        <th>电话</th>
+                                        <th>套餐</th>
+                                        <th>状态</th>
+                                        <th>支付</th>
+                                        <th>金额</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="orders-table-body">
+                                    <tr>
+                                        <td colspan="10">
+                                            <div class="loading">加载中...</div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="page-summary" class="page">
+                <div class="page-header">
+                    <h2>采购汇总</h2>
+                    <button class="btn btn-primary" onclick="loadSummary()">
+                        🔄 刷新汇总
+                    </button>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3>待采购订单统计</h3>
+                    </div>
+                    <div class="card-body">
+                        <div style="overflow-x: auto;">
+                            <table class="data-table summary-table">
+                                <thead>
+                                    <tr>
+                                        <th>序号</th>
+                                        <th>套餐名称</th>
+                                        <th>单价</th>
+                                        <th>订单数</th>
+                                        <th>总数量</th>
+                                        <th>总金额</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="summary-table-body">
+                                    <tr>
+                                        <td colspan="6">
+                                            <div class="loading">加载中...</div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="summary-total" id="summary-total">
+                            <span>汇总统计</span>
+                            <span>待采购订单：0 个</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="page-verify" class="page">
+                <div class="page-header">
+                    <h2>核销领取</h2>
+                </div>
+                
+                <div class="card verification-section">
+                    <div class="card-body">
+                        <div class="verification-box">
+                            <h3>🔐 输入居民核销码完成领取</h3>
+                            <p style="color: #666; margin-bottom: 20px;">
+                                居民出示手机上的6位核销码，输入后确认领取
+                            </p>
+                            
+                            <div class="verification-input-group">
+                                <input type="text" id="verify-code-input" class="input-field" 
+                                       placeholder="请输入6位核销码" maxlength="6">
+                                <button class="btn btn-primary" id="btn-verify-code">确认核销</button>
+                            </div>
+                            
+                            <div class="verification-result" id="verify-result"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="page-packages" class="page">
+                <div class="page-header">
+                    <h2>套餐管理</h2>
+                    <button class="btn btn-primary" id="btn-add-package">
+                        ➕ 添加套餐
+                    </button>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3>物资套餐列表</h3>
+                    </div>
+                    <div class="card-body">
+                        <div style="overflow-x: auto;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>序号</th>
+                                        <th>图片</th>
+                                        <th>套餐名称</th>
+                                        <th>分类</th>
+                                        <th>价格</th>
+                                        <th>状态</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="packages-table-body">
+                                    <tr>
+                                        <td colspan="7">
+                                            <div class="loading">加载中...</div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="page-stock" class="page">
+                <div class="page-header">
+                    <h2>库存管理</h2>
+                    <button class="btn btn-primary" onclick="loadStockList()">
+                        🔄 刷新
+                    </button>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3>套餐库存列表</h3>
+                    </div>
+                    <div class="card-body">
+                        <div style="overflow-x: auto;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>序号</th>
+                                        <th>套餐名称</th>
+                                        <th>分类</th>
+                                        <th>当前库存</th>
+                                        <th>库存上限</th>
+                                        <th>预警阈值</th>
+                                        <th>状态</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="stock-table-body">
+                                    <tr>
+                                        <td colspan="8">
+                                            <div class="loading">加载中...</div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="page-statistics" class="page">
+                <div class="page-header">
+                    <h2>统计分析</h2>
+                    <button class="btn btn-success" onclick="exportStatisticsCSV()">
+                        📥 导出CSV
+                    </button>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3>筛选条件</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="filter-row" style="display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end;">
+                            <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 150px;">
+                                <label>开始日期</label>
+                                <input type="date" id="stats-start-date" class="input-field">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 150px;">
+                                <label>结束日期</label>
+                                <input type="date" id="stats-end-date" class="input-field">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 150px;">
+                                <label>楼栋</label>
+                                <select id="stats-building" class="select-field">
+                                    <option value="">全部楼栋</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary" onclick="loadStatistics()">
+                                🔍 查询
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3>每日消耗量统计</h3>
+                    </div>
+                    <div class="card-body">
+                        <div style="overflow-x: auto;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>日期</th>
+                                        <th>楼栋</th>
+                                        <th>套餐名称</th>
+                                        <th>消耗量</th>
+                                        <th>消耗金额</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="statistics-table-body">
+                                    <tr>
+                                        <td colspan="5">
+                                            <div class="loading">加载中...</div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="page-restock" class="page">
+                <div class="page-header">
+                    <h2>补货建议</h2>
+                    <button class="btn btn-primary" onclick="loadRestockSuggestions()">
+                        🔄 刷新建议
+                    </button>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3>智能补货建议</h3>
+                        <p style="color: #666; font-size: 0.85rem; margin-top: 5px;">
+                            基于近7天平均消耗量计算补货量
+                        </p>
+                    </div>
+                    <div class="card-body">
+                        <div style="overflow-x: auto;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>序号</th>
+                                        <th>套餐名称</th>
+                                        <th>分类</th>
+                                        <th>当前库存</th>
+                                        <th>7天平均消耗</th>
+                                        <th>建议补货量</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="restock-table-body">
+                                    <tr>
+                                        <td colspan="7">
+                                            <div class="loading">加载中...</div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <div id="order-detail-modal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>订单详情</h3>
+                <button class="modal-close" id="order-detail-close">&times;</button>
+            </div>
+            <div class="modal-body order-detail-content">
+                <div class="detail-section">
+                    <h4>基本信息</h4>
+                    <div class="detail-row">
+                        <span class="label">订单号</span>
+                        <span class="value" id="detail-order-no"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">订单状态</span>
+                        <span class="value" id="detail-status"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">下单时间</span>
+                        <span class="value" id="detail-create-time"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">更新时间</span>
+                        <span class="value" id="detail-update-time"></span>
+                    </div>
+                </div>
+                
+                <div class="detail-section">
+                    <h4>商品信息</h4>
+                    <div class="detail-row">
+                        <span class="label">套餐名称</span>
+                        <span class="value" id="detail-package"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">购买数量</span>
+                        <span class="value" id="detail-quantity"></span>
+                    </div>
+                </div>
+                
+                <div class="detail-section">
+                    <h4>收货信息</h4>
+                    <div class="detail-row">
+                        <span class="label">收货人</span>
+                        <span class="value" id="detail-name"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">楼栋</span>
+                        <span class="value" id="detail-building"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">房号</span>
+                        <span class="value" id="detail-room"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">联系电话</span>
+                        <span class="value" id="detail-phone"></span>
+                    </div>
+                </div>
+                
+                <div class="detail-section">
+                    <h4>支付信息</h4>
+                    <div class="detail-row">
+                        <span class="label">支付状态</span>
+                        <span class="value" id="detail-payment"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">订单金额</span>
+                        <span class="value price" id="detail-amount"></span>
+                    </div>
+                </div>
+                
+                <div class="detail-section" id="detail-verification-row" style="display: none;">
+                    <h4>核销信息</h4>
+                    <div class="detail-row">
+                        <span class="label">核销码</span>
+                        <span class="value" id="detail-verification" style="font-size: 1.5rem; color: #667eea; font-weight: 700;"></span>
+                    </div>
+                </div>
+                
+                <div class="detail-section" id="detail-remarks-row" style="display: none;">
+                    <h4>备注</h4>
+                    <div class="detail-row">
+                        <span class="value" id="detail-remarks"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeOrderDetailModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="update-status-modal" class="modal-overlay">
+        <div class="modal" style="max-width: 400px;">
+            <div class="modal-header">
+                <h3>更新订单状态</h3>
+                <button class="modal-close" onclick="closeUpdateStatusModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>订单号</label>
+                    <input type="hidden" id="update-status-order-id">
+                    <div id="update-status-order-no" style="font-weight: 600; color: #667eea;"></div>
+                </div>
+                <div class="form-group">
+                    <label>当前状态</label>
+                    <div id="update-status-current" style="font-weight: 600;"></div>
+                </div>
+                <div class="form-group">
+                    <label>更新为</label>
+                    <select id="update-status-select" class="select-field" style="width: 100%;">
+                        <option value="PENDING">待确认</option>
+                        <option value="PURCHASING">采购中</option>
+                        <option value="DELIVERING">分发中</option>
+                        <option value="DELIVERED">已送达</option>
+                        <option value="COMPLETED">已领取</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeUpdateStatusModal()">取消</button>
+                <button class="btn btn-primary" onclick="confirmUpdateStatus()">确认更新</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="batch-status-modal" class="modal-overlay">
+        <div class="modal" style="max-width: 400px;">
+            <div class="modal-header">
+                <h3>批量更新状态</h3>
+                <button class="modal-close" id="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="batch-status-confirm-value">
+                <p style="margin-bottom: 15px;">
+                    确定要将 <strong id="batch-status-count" style="color: #667eea;">0</strong> 个订单的状态更新为
+                    <strong id="batch-status-text" style="color: #667eea;">采购中</strong> 吗？
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeBatchStatusModal()">取消</button>
+                <button class="btn btn-primary" id="batch-status-confirm">确认更新</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="package-modal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="package-modal-title">添加套餐</h3>
+                <button class="modal-close" id="package-modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="package-form">
+                    <input type="hidden" id="package-id">
+                    <div class="form-group">
+                        <label>套餐名称 <span class="required">*</span></label>
+                        <input type="text" id="package-name" required placeholder="如：蔬菜套餐A">
+                    </div>
+                    <div class="form-group">
+                        <label>分类 <span class="required">*</span></label>
+                        <select id="package-category" required>
+                            <option value="蔬菜">蔬菜</option>
+                            <option value="肉类">肉类</option>
+                            <option value="日用品">日用品</option>
+                            <option value="药品">药品</option>
+                            <option value="综合">综合</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>价格 <span class="required">*</span></label>
+                        <input type="number" id="package-price" required step="0.01" min="0" placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label>套餐内容 <span class="required">*</span></label>
+                        <textarea id="package-description" required placeholder="详细描述套餐包含的物品"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>图片链接</label>
+                        <input type="url" id="package-image" placeholder="https://...">
+                    </div>
+                    <div class="form-group">
+                        <label>上架状态</label>
+                        <div class="switch-field">
+                            <label class="switch">
+                                <input type="checkbox" id="package-active" checked>
+                                <span class="slider"></span>
+                            </label>
+                            <span style="margin-left: 10px; font-size: 0.85rem; color: #666;">
+                                开启后居民可在前端看到此套餐
+                            </span>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closePackageModal()">取消</button>
+                <button type="submit" form="package-form" class="btn btn-primary">保存</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="stock-modal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>编辑库存</h3>
+                <button class="modal-close" onclick="closeStockModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="stock-package-id">
+                <div class="form-group">
+                    <label>套餐名称</label>
+                    <div id="stock-package-name" style="font-weight: 600; color: #667eea;"></div>
+                </div>
+                <div class="form-group">
+                    <label>当前库存 <span class="required">*</span></label>
+                    <input type="number" id="stock-quantity" required min="0" placeholder="当前库存数量">
+                </div>
+                <div class="form-group">
+                    <label>库存上限 <span class="required">*</span></label>
+                    <input type="number" id="stock-max" required min="0" placeholder="最大库存量">
+                </div>
+                <div class="form-group">
+                    <label>预警阈值 <span class="required">*</span></label>
+                    <input type="number" id="stock-warning" required min="0" placeholder="低于此数量显示预警">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeStockModal()">取消</button>
+                <button class="btn btn-primary" onclick="saveStock()">保存</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="toast" class="toast"></div>
+    
+    <script src="/static/js/admin.js"></script>
+</body>
+</html>

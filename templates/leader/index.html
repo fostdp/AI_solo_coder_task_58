@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>楼长管理 - 小区物资配送</title>
+    <link rel="stylesheet" href="/static/css/leader.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏠 楼长管理端</h1>
+            <div class="subtitle">楼栋物资分发管理</div>
+        </header>
+        
+        <nav class="tab-nav" style="display: none;">
+            <button class="active" data-tab="summary">📊 汇总</button>
+            <button data-tab="orders">📋 订单</button>
+        </nav>
+        
+        <main class="content">
+            <section id="page-login" class="page">
+                <div class="login-container">
+                    <div class="login-form">
+                        <div class="login-header">
+                            <div class="icon">🔐</div>
+                            <h2>楼长登录</h2>
+                            <p>请使用您的手机号和密码登录</p>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>手机号</label>
+                            <input type="tel" id="login-phone" placeholder="请输入手机号" maxlength="11">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>密码</label>
+                            <input type="password" id="login-password" placeholder="请输入密码">
+                        </div>
+                        
+                        <button class="btn btn-primary" id="btn-login">登录</button>
+                        
+                        <p style="text-align: center; margin-top: 20px; font-size: 0.8rem; color: #999;">
+                            默认账号：手机号 13800001000，密码 123456
+                        </p>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="page-summary" class="page">
+                <div class="building-info">
+                    <div>
+                        <div class="building-name" id="building-display-name"></div>
+                        <div class="building-no" id="building-display-no"></div>
+                    </div>
+                    <button class="logout-btn" id="btn-logout">退出</button>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value">0</div>
+                        <div class="stat-label">待处理订单</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">0</div>
+                        <div class="stat-label">分发中</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">0</div>
+                        <div class="stat-label">待确认</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">0</div>
+                        <div class="stat-label">已完成</div>
+                    </div>
+                </div>
+                
+                <div class="summary-section">
+                    <div class="section-header">
+                        <h3>本楼栋采购汇总</h3>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table class="summary-table">
+                            <thead>
+                                <tr>
+                                    <th>套餐名称</th>
+                                    <th>单价</th>
+                                    <th>数量</th>
+                                    <th>金额</th>
+                                </tr>
+                            </thead>
+                            <tbody id="summary-table-body">
+                                <tr>
+                                    <td colspan="4">
+                                        <div class="loading">加载中...</div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="summary-total" id="summary-total">
+                        <span class="total-label">合计</span>
+                        <span class="total-value">0 单 / ¥0.00</span>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="page-orders" class="page">
+                <div class="building-info">
+                    <div>
+                        <div class="building-name" id="building-display-name-orders"></div>
+                        <div class="building-no" id="building-display-no-orders"></div>
+                    </div>
+                    <button class="logout-btn" onclick="handleLogout()">退出</button>
+                </div>
+                
+                <div class="filter-bar">
+                    <button class="active" data-status="">全部</button>
+                    <button data-status="PENDING">待确认</button>
+                    <button data-status="PURCHASING">采购中</button>
+                    <button data-status="DELIVERING">分发中</button>
+                    <button data-status="DELIVERED">已送达</button>
+                    <button data-status="COMPLETED">已领取</button>
+                </div>
+                
+                <div class="order-list" id="orders-list">
+                    <div class="loading">加载中...</div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <div id="status-modal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>更新订单状态</h3>
+                <button class="modal-close" id="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="update-status-order-id">
+                <div class="form-group">
+                    <label>选择新状态</label>
+                    <select id="update-status-select">
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeStatusModal()">取消</button>
+                <button class="btn btn-primary" id="btn-status-confirm">确认</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="toast" class="toast"></div>
+    
+    <script src="/static/js/leader.js"></script>
+</body>
+</html>
